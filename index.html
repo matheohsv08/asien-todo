@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Asien To-dos</title>
+<meta name="claude:search" content="Schlichte, abhakbare To-do-Liste für eine Südostasien-Reise mit Thailand, Bali, Vietnam und Laos. Aufgaben nach Dringlichkeit gruppiert, mit farbigem Phasen-Punkt; Details mit ausführlicher Beschreibung klappen beim Antippen auf, eigene Erinnerungen lassen sich hinzufügen. Ruhige Checkliste mit Countdown und Fortschrittsbalken.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111414" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,7 +26,7 @@ h1{font-size:28px;font-weight:700;margin:0;letter-spacing:-.02em}
 .sub{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-bottom:8px}
 .sub span{display:inline-flex;align-items:center;gap:5px}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
-h2{font-size:13px;font-weight:600;color:var(--mute);margin:26px 0 2px}
+h2{font-size:21px;font-weight:700;color:var(--ink);margin:34px 0 8px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}h2 span{font-size:15px;font-weight:500;color:var(--mute)}
 .it{border-top:1px solid var(--line)}
 .row{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0}
 .ck{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:1.5px solid var(--mute);border-radius:7px;flex:none;cursor:pointer;display:grid;place-content:center}
@@ -38,13 +39,25 @@ h2{font-size:13px;font-weight:600;color:var(--mute);margin:26px 0 2px}
 .dt{font-size:14px;color:var(--mute);flex:none}.dt.late{color:#c7361b;font-weight:600}.dt.soon{color:var(--ink);font-weight:600}
 .det{padding:0 0 14px 36px;font-size:14px;color:var(--mute)}
 .det p{margin:0 0 6px;color:var(--ink)}
+.hr{display:flex;align-items:center;gap:10px}
+.add{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--acc);font:inherit;font-size:20px;line-height:1;cursor:pointer;display:grid;place-content:center;padding:0;flex:none}
+.add:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.af{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--soft);border-radius:12px;margin:12px 0 4px}
+.af[hidden]{display:none}
+.af input,.af select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;flex:1 1 140px}
+.af .tx{flex:1 1 100%}
+.af .dlb{display:flex;align-items:center;gap:8px;flex:1 1 220px;font-size:14px;color:var(--mute)}.af .dlb input{flex:1 1 auto}
+.af .bt{border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:15px;cursor:pointer;background:var(--acc);color:#fff}
+.af .bt.g{background:none;color:var(--mute)}
+.acts{display:flex;gap:18px;padding-top:8px}.del,.edb{background:none;border:0;padding:0;color:#c7361b;font:inherit;font-size:14px;cursor:pointer}.edb{color:var(--acc)}
 .done{margin-top:26px;font-size:14px;color:var(--mute);background:none;border:0;padding:12px 0;cursor:pointer;font:inherit}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Asien To-dos</h1><span class="cd" id="cd"></span></header>
+<header><h1>Asien To-dos</h1><span class="hr"><span class="cd" id="cd"></span><button class="add" id="add" aria-label="Eigene Erinnerung hinzufügen" aria-expanded="false">+</button></span></header>
+<form class="af" id="af" hidden><input class="tx" id="at" placeholder="Eigene Erinnerung" required maxlength="120"><label class="dlb">Deadline (optional)<input type="date" id="ad"></label><select id="ap" aria-label="Phase"><option value="0">Allgemein</option><option value="1">Phase 1</option><option value="2">Phase 2</option><option value="3">Phase 3</option><option value="4">Phase 4</option></select><select id="aq" aria-label="Priorität"><option value="P1">Dringend</option><option value="P2" selected>Wichtig</option><option value="P3">Kurz vor Abflug</option></select><button class="bt" type="submit" id="as">Hinzufügen</button><button class="bt g" type="button" id="ac">Abbrechen</button></form>
 <div class="bar"><i id="pb"></i></div>
 <div class="sub" id="sub"></div>
 <div id="list"></div>
@@ -55,61 +68,67 @@ h2{font-size:13px;font-weight:600;color:var(--mute);margin:26px 0 2px}
 {
 const T=[
 // [id,prio,title,desc,deadline(YYYY-MM-DD),dependsOn,who,doneByDefault]
-['d1','done','Hinflug HAM → MUC → BKK gebucht','','2026-11-24','–','Du',1],
-['d2','done','Rückflug BKK → HAM gebucht','','2026-11-24','–','Du',1],
-['d3','done','Gardina Asoke Bangkok gebucht','','2026-12-08','–','Du',1],
-['d4','done','Lufthansa Service Center angerufen','','2026-12-12','–','Du',1],
-['d5','done','Reisepass-Gültigkeit geprüft','','2026-12-12','–','Du',1],
+['d1','done','Hinflug HAM → MUC → BKK gebucht','Lufthansa, 23.01.2027, Ankunft 24.01. ca. 15 Uhr.','2026-11-24','–','Du',1],
+['d2','done','Rückflug BKK → HAM gebucht','01.04.2027 spät abends, mit Bruder.','2026-11-24','–','Du',1],
+['d3','done','Gardina Asoke Bangkok gebucht','24.–27.01., zwei Zimmer für vier.','2026-12-08','–','Du',1],
+['d4','done','Lufthansa Service Center angerufen','Sitzplätze nebeneinander.','2026-12-12','–','Du',1],
+['d5','done','Reisepass-Gültigkeit geprüft','Muss bis ca. 01.10.2027 gelten (6 Monate nach letzter Einreise) – passt.','2026-12-12','–','Du',1],
 ['d6','done','Auslandskrankenversicherung abgeschlossen','','2026-12-12','–','Du',1],
 
-['i1','P1','Impfberatung: Termin machen','Hausarzt oder Reisemediziner. Manche Impfungen brauchen 2 Termine – über Weihnachten wird’s knapp.','2026-12-18','–','Du'],
-['i2','P1','Reiseimpfungen abschließen','','2027-01-15','Impfberatung','Du'],
-['f1','P1','Flug Phuket → Bali (08.02.) buchen','Für alle vier. Gilt auch als Ausreise-Nachweis beim Check-in in Hamburg. Abflug erst ab spätem Nachmittag (Fähre ab Lanta).','2026-12-20','Freunde einverstanden; Fährzeiten Lanta → Phuket','Du + Freunde'],
-['f2','P1','Flug Bali → Bangkok (14.02.) buchen','Chinesisches Neujahr am 06.02. – wird voll und teuer.','2026-12-20','Freunde einverstanden','Du + Freunde'],
-['u1','P1','Unterkunft Bali 08.–14.02.','Vorher Canggu oder Seminyak festlegen.','2026-12-20','Flüge Bali','Du + Freunde'],
-['z1','P1','Zug Bangkok → Chumphon (27.01.)','Tagzug, 4 Tickets (SRT oder 12Go).','2026-12-20','–','Du + Freunde'],
-['u2','P1','Unterkunft Chumphon 27.01.','Eine Nacht, nah am Pier.','2026-12-20','Zug','Du + Freunde'],
-['u3','P1','Unterkunft Koh Tao 28.–31.01.','','2026-12-20','–','Du + Freunde'],
-['u4','P1','Unterkunft Koh Phangan 31.01.–02.02.','Half-Moon-Termin checken.','2026-12-20','–','Du + Freunde'],
+['i1','P1','Impfberatung: Termin machen','Hausarzt oder Reisemediziner. Alle vier Länder nennen plus ländliche Ecken (Khao Sok, Laos). Manche Reiseimpfungen brauchen zwei Termine mit mindestens einer Woche Abstand und sollen vor Abflug durch sein – über Weihnachten gibt es kaum Termine. Impfpass mitnehmen, bei der Krankenkasse nach Kostenübernahme fragen.','2026-12-18','–','Du'],
+['i2','P1','Reiseimpfungen abschließen','Letzte Dosis mit Puffer vor Abflug, Impfpass in die Reisemappe.','2027-01-15','Impfberatung','Du'],
+['f1','P1','Flug Phuket → Bali (08.02.) buchen','Für alle vier. Gilt auch als Weiterreise-Nachweis für die Einreise am 24.01. – Airlines können schon beim Check-in in Hamburg einen Ausreiseflug innerhalb von 30 Tagen sehen wollen. Fähre Lanta → Phuket plus Fahrt zum Flughafen einrechnen: Abflug erst ab spätem Nachmittag.','2026-12-20','Freunde einverstanden; Fährzeiten Lanta → Phuket','Du + Freunde'],
+['f2','P1','Flug Bali → Bangkok (14.02.) buchen','Chinesisches Neujahr ist am 06.02.2027, die Woche drumherum wird voll und teuer. Flughafen (BKK oder DMK) passend zur Unterkunft am 14.02. wählen.','2026-12-20','Freunde einverstanden','Du + Freunde'],
+['u1','P1','Unterkunft Bali 08.–14.02.','Canggu (Beach Clubs, Nachtleben, Cafés) oder Seminyak (etwas schicker) festlegen, dann buchen.','2026-12-20','Flüge Bali','Du + Freunde'],
+['z1','P1','Zug Bangkok → Chumphon (27.01.)','Tagzug, vier Tickets, über SRT oder 12Go.','2026-12-20','–','Du + Freunde'],
+['u2','P1','Unterkunft Chumphon 27.01.','Eine Nacht, nah am Pier für die Morgenfähre.','2026-12-20','Zug','Du + Freunde'],
+['u3','P1','Unterkunft Koh Tao 28.–31.01.','Hochsaison, früh buchen.','2026-12-20','–','Du + Freunde'],
+['u4','P1','Unterkunft Koh Phangan 31.01.–02.02.','Half-Moon-Termin gegenchecken.','2026-12-20','–','Du + Freunde'],
 ['u5','P1','Unterkunft Ao Nang 02.–05.02.','','2026-12-20','–','Du + Freunde'],
 ['u6','P1','Unterkunft Koh Lanta 05.–08.02.','','2026-12-20','–','Du + Freunde'],
-['k1','P1','Klären: wer bucht Phangan/Tao 26.02.–06.03.?','Mit Bruder und Freundin. Entscheidet, von wo du am 06.03. fliegst.','2026-12-22','–','Klären'],
-['k2','P1','Mit Familie klären: Vietnam und Laos','Treffpunkt 15.03. (Ninh Binh oder Hanoi)? Eltern im freien Block? Wer bucht Laos?','2026-12-27','–','Klären'],
-['v1','P1','Route freier Block Vietnam festlegen (06.–15.03.)','Entwurf: HCMC → Hoi An → Hue → Nachtzug nach Ninh Binh.','2027-01-05','Treffpunkt 15.03.','Du'],
-['f3','P1','Flug Südthailand → Vietnam (06.03.)','Muss vor dem 14.02. stehen (Ausreise-Nachweis Thailand).','2027-01-10','Phangan oder Tao; Route Vietnam','Du'],
+['k1','P1','Klären: wer bucht Phangan/Tao 26.02.–06.03.?','Mit Bruder und Freundin: wer bucht, und wie aufteilen? Davon hängt ab, von wo du am 06.03. nach Vietnam fliegst – ab Phangan einfach, ab Koh Tao knapp.','2026-12-22','–','Klären'],
+['k2','P1','Mit Familie klären: Vietnam und Laos','Treffpunkt 15.03. in Ninh Binh oder Hanoi? Kommen die Eltern in den freien Block? Wer bucht die Laos-Unterkünfte und den Flug nach Luang Prabang?','2026-12-27','–','Klären'],
+['v1','P1','Route freier Block Vietnam festlegen (06.–15.03.)','Entwurf: HCMC → Hoi An → Hai-Van-Pass → Hue → Nachtzug nach Ninh Binh. Entscheidet, wo du am 06.03. landest.','2027-01-05','Treffpunkt 15.03.','Du'],
+['f3','P1','Flug Südthailand → Vietnam (06.03.)','Samui ist teuer, Alternative Surat Thani über Bangkok. Muss vor dem 14.02. stehen: Weiterreise-Nachweis für die zweite Thailand-Einreise.','2027-01-10','Phangan oder Tao; Route Vietnam','Du'],
 
-['k3','P2','Versicherung kurz gegenchecken','Deckt sie 70 Tage am Stück und alle vier Länder?','2026-12-31','–','Du'],
-['g1','P2','Internationaler Führerschein (nur falls Roller oder Auto)','Für Roller braucht man in Thailand einen Motorradführerschein.','2027-01-08','Wollt ihr fahren?','Du'],
-['g2','P2','Kreditkarten und Geld einrichten','Gebührenfreie Karte, Limits, Apple Pay, PINs, Zweitkarte getrennt. Sperr-Notruf 116 116.','2027-01-10','–','Du'],
-['f4','P2','Flug Hanoi → Luang Prabang (21.03.)','Mit Vater und Bruder abstimmen, wer bucht.','2027-01-15','Absprache Familie','Du'],
-['l1','P2','Laos: mit oder ohne Puffernacht Bangkok?','A: Nachtzug am 31.03. direkt zum Rückflug. B: Zug am 30.03. + eine Nacht Bangkok (sicherer).','2027-01-15','–','Du'],
-['t1','P2','Fähren und Transfers Phase 1','Chumphon → Tao, Tao → Phangan, Phangan → Ao Nang, Ao Nang → Lanta, Lanta → Phuket.','2027-01-15','Unterkünfte, Bali-Flug','Du + Freunde'],
+['k3','P2','Versicherung kurz gegenchecken','Deckt sie 70 Tage am Stück (23.01.–02.04.), alle vier Länder und Rücktransport? Jahrespolicen begrenzen oft die Dauer pro Reise.','2026-12-31','–','Du'],
+['g1','P2','Internationaler Führerschein (nur falls Roller oder Auto)','Beim Führerscheinamt. Für Roller verlangt Thailand einen Motorradführerschein – ohne zahlt die Versicherung im Zweifel nicht.','2027-01-08','Wollt ihr fahren?','Du'],
+['g2','P2','Kreditkarten und Geld einrichten','Welche Karte (DKB, Comdirect, Trade Republic) ist im Ausland gebührenfrei? Limits, Apple Pay, PINs prüfen, Zweitkarte getrennt aufbewahren. Sperr-Notruf 116 116 notieren. Thailändische Automaten verlangen meist eine eigene Gebühr pro Abhebung.','2027-01-10','–','Du'],
+['f4','P2','Flug Hanoi → Luang Prabang (21.03.)','Mit Vater und Bruder abstimmen, ob einer für alle bucht.','2027-01-15','Absprache Familie','Du'],
+['l1','P2','Laos: mit oder ohne Puffernacht Bangkok?','Variante A: Nachtzug 31.03. direkt zum Rückflug. Variante B: Zug 30.03., eine Nacht Bangkok. B ist sicherer.','2027-01-15','–','Du'],
+['t1','P2','Fähren und Transfers Phase 1','Chumphon → Koh Tao (28.01.), Tao → Phangan (31.01.), Phangan → Ao Nang (02.02., Fähre plus Bus), Ao Nang → Lanta (05.02.), Lanta → Phuket (08.02., Zeit an Bali-Flug anpassen).','2027-01-15','Unterkünfte, Bali-Flug','Du + Freunde'],
 ['u7','P2','Unterkunft Bangkok 14.02. (allein)','Klären, ob du oder deine Eltern buchen.','2027-01-15','Flug Bali → Bangkok','Du'],
-['v2','P2','Buchungen freier Block Vietnam','Hoi An zuerst, dann HCMC, Hue, Flug Saigon → Da Nang, Nachtzug Hue → Ninh Binh.','2027-01-20','Route freier Block','Du'],
-['z2','P2','Nachtzug Vientiane → Bangkok','Zug #134, 18:25 ab Khamsavath. Buchungsstart prüfen.','2027-01-31','Variante A/B','Du'],
+['v2','P2','Buchungen freier Block Vietnam','Hoi An zuerst (März ist Hochsaison), dann HCMC und Hue, Flug Saigon → Da Nang (08.03.), Nachtzug Hue → Ninh Binh (14.03., Schlafwagen Lotus oder Laman).','2027-01-20','Route freier Block','Du'],
+['z2','P2','Nachtzug Vientiane → Bangkok','Zug #134 ab Khamsavath 18:25, am 30. oder 31.03. Prüfen, ab wann Tickets freigeschaltet sind.','2027-01-31','Variante A/B','Du'],
 ['u8','P2','Puffernacht Bangkok 31.03. (nur Variante B)','','2027-01-31','Variante A/B','Du'],
-['b1','P2','Indonesien e-VOA beantragen','Nur evisa.imigrasi.go.id, ca. 1 Woche vorher.','2027-01-31','Flug Phuket → Bali','Du'],
-['b2','P2','Flughafen-Transfer Bali vorbuchen','','2027-01-31','Bali-Flug, Unterkunft','Du + Freunde'],
-['l2','P2','Laos eVisa beantragen','Nur laoevisa.gov.la. Nicht vor dem 20.01. – am besten Anfang März aus Vietnam.','2027-03-13','Flug Hanoi → Luang Prabang','Du'],
+['b1','P2','Indonesien e-VOA beantragen','Nur evisa.imigrasi.go.id, IDR 500.000, etwa eine Woche vorher. Geht auch von unterwegs.','2027-01-31','Flug Phuket → Bali','Du'],
+['b2','P2','Flughafen-Transfer Bali vorbuchen','Je nach Ankunftszeit auf Bali.','2027-01-31','Bali-Flug, Unterkunft','Du + Freunde'],
+['l2','P2','Laos eVisa beantragen','Nur laoevisa.gov.la. Bearbeitung etwa 3 Werktage. Gilt normal 60 Tage ab Ausstellung, also nicht vor dem 20.01. beantragen – am einfachsten Anfang März aus Vietnam. Foto 4 × 6 cm plus Pass-Scan, Gebühr auf der Seite prüfen.','2027-03-13','Flug Hanoi → Luang Prabang','Du'],
 
-['s1','P3','eSIM besorgen','Laos ist bei Regional-eSIMs oft nicht drin.','2027-01-20','–','Du'],
-['s2','P3','Finanznachweis und Bargeld','Kontostand-Screenshot (20.000 THB) + etwas Bargeld.','2027-01-20','Kreditkarten','Du'],
-['s3','P3','Dokumente offline sichern, ELEFAND','Alles als PDF offline + Krisenvorsorgeliste ELEFAND.','2027-01-20','–','Du'],
-['s4','P3','Freie Passseiten zählen','','2027-01-20','–','Du'],
-['s5','P3','Einreisegebühr Thailand nochmal checken','Stand jetzt frühestens Juni/Juli 2027.','2027-01-20','–','Du'],
-['s6','P3','Budget-Tabelle aufsetzen','','2027-01-20','–','Du'],
-['e1','P3','TDAC #1 für Ankunft 24.01.','Nur tdac.immigration.go.th, ab 21.01.','2027-01-23','–','Du'],
+['s1','P3','eSIM besorgen','Für Thailand, Indonesien, Vietnam und Laos. Laos fehlt bei Regional-eSIMs oft – extra prüfen.','2027-01-20','–','Du'],
+['s2','P3','Finanznachweis und Bargeld','Thailand kann 20.000 THB pro Person sehen wollen (selten kontrolliert): Kontostand-Screenshot plus etwas Bargeld. Kleine Euro-Reserve.','2027-01-20','Kreditkarten','Du'],
+['s3','P3','Dokumente offline sichern, ELEFAND','Pass, Versicherung und alle Buchungen als PDF in der Dateien-App. In die Krisenvorsorgeliste des Auswärtigen Amts eintragen.','2027-01-20','–','Du'],
+['s4','P3','Freie Passseiten zählen','Vier Länder, mehrere Stempel.','2027-01-20','–','Du'],
+['s5','P3','Einreisegebühr Thailand nochmal checken','Stand November 2026: frühestens Juni/Juli 2027, noch nicht beschlossen.','2027-01-20','–','Du'],
+['s6','P3','Budget-Tabelle aufsetzen','Zum Tracken deiner Ausgaben unterwegs.','2027-01-20','–','Du'],
+['e1','P3','TDAC #1 für Ankunft 24.01.','Nur tdac.immigration.go.th, kostenlos, frühestens ab 21.01.','2027-01-23','–','Du'],
 ['e2','P3','Lufthansa Online-Check-in, Sitze in der App prüfen','','2027-01-22','–','Du'],
-['e3','P3','All Indonesia Arrival Card','allindonesia.imigrasi.go.id, ab 05.02.','2027-02-08','–','Du'],
-['e4','P3','Bali Tourist Levy zahlen','IDR 150.000.','2027-02-08','–','Du'],
-['e5','P3','TDAC #2 für Einreise 14.02.','Ab 11.02.','2027-02-14','–','Du'],
-['e6','P3','LDIF Laos ausfüllen','immigration.gov.la, ab 18.03.','2027-03-21','–','Du'],
+['e3','P3','All Indonesia Arrival Card','allindonesia.imigrasi.go.id, innerhalb von 3 Tagen vor Ankunft (05.–08.02.).','2027-02-08','–','Du'],
+['e4','P3','Bali Tourist Levy zahlen','IDR 150.000, online vorher oder bei Ankunft.','2027-02-08','–','Du'],
+['e5','P3','TDAC #2 für Einreise 14.02.','Ab 11.02. ausfüllen.','2027-02-14','–','Du'],
+['e6','P3','LDIF Laos ausfüllen','immigration.gov.la, innerhalb von 3 Tagen vor dem 21.03. Prüfen, ob auch für die Ausreise per Zug nötig.','2027-03-21','–','Du'],
 ['e7','P3','Rückflug-Bestätigung ausdrucken','Für die Zug-Einreise nach Thailand.','2027-03-29','–','Du'],
-['e8','P3','TDAC #3 für Zug-Einreise','3 Tage vor Ankunft.','2027-03-30','Variante A/B','Du']
+['e8','P3','TDAC #3 für Zug-Einreise','3 Tage vor Ankunft in Bangkok (31.03. oder 01.04.).','2027-03-30','Variante A/B','Du']
 ];
 const PH={1:['Phase 1 · Freunde','#ff8a1f'],2:['Phase 2 · Thailand Familie','#2bb3a3'],3:['Phase 3 · Vietnam','#e5484d'],4:['Phase 4 · Laos','#8e7cf0'],0:['Allgemein','#a3abaa']};
 const P={d1:1,d3:1,d4:1,f1:1,f2:1,u1:1,z1:1,u2:1,u3:1,u4:1,u5:1,u6:1,t1:1,b1:1,b2:1,e1:1,e2:1,e3:1,e4:1,k1:2,u7:2,e5:2,k2:3,v1:3,f3:3,v2:3,d2:4,f4:4,l1:4,z2:4,u8:4,l2:4,e6:4,e7:4,e8:4};
 const KEY='asien-todo-v1';
+const CK='asien-todo-eigene';let C=[];try{C=JSON.parse(localStorage.getItem(CK))||[]}catch(e){}
+const saveC=()=>{try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}};
+const EK='asien-todo-bearbeitet';let E={};try{E=JSON.parse(localStorage.getItem(EK))||{}}catch(e){}
+const saveE=()=>{try{localStorage.setItem(EK,JSON.stringify(E))}catch(e){}};
+const all=()=>T.map(x=>{const e=E[x[0]],r=x.slice();r[4]='';if(e){r[2]=e.t||r[2];r[4]=e.d||'';if(e.p)r[1]=e.p;if(e.ph!==undefined)r[8]=e.ph}return r}).concat(C.map(c=>[c.id,c.p,c.t,'',c.d||'','–','Du',0,c.ph,1]));
+const pn=t=>t[8]!==undefined?t[8]:(P[t[0]]||0);
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const isDone=t=>st[t[0]]!==undefined?st[t[0]]:!!t[7];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -119,25 +138,38 @@ const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const days=s=>Math.round((pd(s)-today)/864e5);
 const short=s=>{const[,m,d]=s.split('-');return d+'.'+m+'.'};
 const open=new Set();let showDone=false;
-const ph=t=>PH[P[t[0]]||0];
-const row=t=>{const ok=isDone(t),n=days(t[4]),o=open.has(t[0]);let c='dt',lab=short(t[4]);
+const ph=t=>PH[pn(t)];
+const row=t=>{const ok=isDone(t),hd=!!t[4]&&t[1]!=='done',n=hd?days(t[4]):99,o=open.has(t[0]);let c='dt',lab=hd?short(t[4]):'';
 if(!ok&&t[1]!=='done'){if(n<0){c+=' late';lab='überfällig'}else if(n===0){c+=' soon';lab='heute'}else if(n<=7){c+=' soon'}}
-const who=[1,4].includes(P[t[0]])||t[1]==='done'?'':' · '+esc(t[6]);
-return `<div class="it${ok?' ok':''}"><div class="row"><input type="checkbox" class="ck" data-id="${t[0]}"${ok?' checked':''} aria-label="${esc(t[2])} erledigt"><button class="t" data-o="${t[0]}" aria-expanded="${o}"><span class="dot" style="background:${ph(t)[1]}"></span><b>${esc(t[2])}</b>${t[1]==='done'?'':`<span class="${c}">${lab}</span>`}</button></div>${o?`<div class="det">${t[3]?`<p>${esc(t[3])}</p>`:''}${ph(t)[0]}${who}${t[1]!=='done'?' · bis '+short(t[4]):''}${t[5]&&t[5]!=='–'?'<br>Hängt ab von: '+esc(t[5]):''}</div>`:''}</div>`};
-const draw=()=>{let h='';
+const who=[1,4].includes(pn(t))||t[1]==='done'?'':' · '+esc(t[6]);
+return `<div class="it${ok?' ok':''}"><div class="row"><input type="checkbox" class="ck" data-id="${t[0]}"${ok?' checked':''} aria-label="${esc(t[2])} erledigt"><button class="t" data-o="${t[0]}" aria-expanded="${o}"><span class="dot" style="background:${ph(t)[1]}"></span><b>${esc(t[2])}</b>${hd?`<span class="${c}">${lab}</span>`:''}</button></div>${o?`<div class="det">${t[3]?`<p>${esc(t[3])}</p>`:''}${ph(t)[0]}${who}${hd?' · bis '+short(t[4]):''}${t[5]&&t[5]!=='–'?'<br>Hängt ab von: '+esc(t[5]):''}<div class="acts"><button class="edb" data-ed="${t[0]}">Bearbeiten</button>${t[9]?`<button class="del" data-del="${t[0]}">Löschen</button>`:''}</div></div>`:''}</div>`};
+const draw=()=>{let h='';const A=all();
 for(const[p,name]of[['P1','Dringend'],['P2','Wichtig'],['P3','Kurz vor Abflug und unterwegs']]){
-const it=T.filter(t=>t[1]===p&&!isDone(t)).sort((a,b)=>a[4].localeCompare(b[4]));
-if(it.length)h+=`<h2>${name}</h2>`+it.map(row).join('')}
+const it=A.filter(t=>t[1]===p&&!isDone(t)).sort((a,b)=>(a[4]||'~').localeCompare(b[4]||'~'));
+if(it.length)h+=`<h2>${name}<span>${it.length}</span></h2>`+it.map(row).join('')}
 document.getElementById('list').innerHTML=h||'<p class="cd">Alles erledigt. Gute Reise!</p>';
-const dn=T.filter(isDone);
+const dn=A.filter(isDone);
 document.getElementById('tg').textContent=(showDone?'Erledigte ausblenden':'Erledigt anzeigen')+' ('+dn.length+')';
 document.getElementById('dl').innerHTML=showDone?dn.map(row).join(''):'';
-document.getElementById('pb').style.width=(dn.length/T.length*100)+'%';
+document.getElementById('pb').style.width=(dn.length/A.length*100)+'%';
 const d=days('2027-01-23');document.getElementById('cd').textContent=d>0?'noch '+d+' Tage':'Gute Reise';};
 document.getElementById('sub').innerHTML=[1,2,3,4,0].map(k=>`<span><i class="dot" style="background:${PH[k][1]}"></i>${PH[k][0].split(' · ')[0]}</span>`).join('');
 document.body.addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;st[id]=e.target.checked;save();setTimeout(draw,200)});
 document.body.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){const id=b.dataset.o;open.has(id)?open.delete(id):open.add(id);draw();return}
-if(e.target.id==='tg'){showDone=!showDone;draw()}});
+if(e.target.id==='tg'){showDone=!showDone;draw();return}
+const del=e.target.closest('[data-del]');if(del){const id=del.dataset.del;C=C.filter(c=>c.id!==id);delete st[id];save();saveC();open.delete(id);draw();return}
+if(e.target.closest('#add')){document.getElementById('af').hidden?openF(null):closeF();return}
+const eb=e.target.closest('[data-ed]');if(eb){openF(eb.dataset.ed);return}
+if(e.target.id==='ac')closeF()});
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let ed=null;const $=i=>document.getElementById(i);
+const openF=id=>{const f=$('af');f.reset();ed=id;$('aq').value='P2';$('ap').value='0';
+if(id){const t=all().find(x=>x[0]===id);if(!t)return;$('at').value=t[2];$('ad').value=t[4]||'';$('ap').value=pn(t);if(t[1]!=='done')$('aq').value=t[1]}
+$('as').textContent=id?'Speichern':'Hinzufügen';f.hidden=false;$('add').setAttribute('aria-expanded','true');window.scrollTo({top:0,behavior:'smooth'});$('at').focus({preventScroll:true})};
+const closeF=()=>{const f=$('af');f.reset();$('aq').value='P2';f.hidden=true;ed=null;$('as').textContent='Hinzufügen';$('add').setAttribute('aria-expanded','false')};
+$('af').addEventListener('submit',e=>{e.preventDefault();const t=$('at').value.trim(),d=$('ad').value,p=$('aq').value,phv=+$('ap').value;if(!t)return;
+if(!ed)C.push({id:'c'+Date.now(),t,d,p,ph:phv});else{const c=C.find(x=>x.id===ed);if(c)Object.assign(c,{t,d,p,ph:phv});else{const b=T.find(x=>x[0]===ed);E[ed]={t,d,ph:phv};if(b&&b[1]!=='done')E[ed].p=p;saveE()}}
+saveC();closeF();draw()});
 draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
